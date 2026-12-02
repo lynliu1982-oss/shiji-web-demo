@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff8ee">
-<title>AlterMe · 我的提醒</title>
+<title>AlterMe · My Reminders</title>
 <style>
   :root{color-scheme:light;--paper:#fff8ee;--ink:#423021;--muted:#795e49;--line:#ead9c4;--accent:#895024;--red:#a24033;--card:#fffdfa;--card-radius:22px;--gutter:clamp(.875rem,4vw,1.5rem);--content-width:42.5rem;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
   *{box-sizing:border-box}
@@ -22,7 +22,7 @@
   svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   main{padding-block:18px 145px}
   .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .filters{display:flex;align-items:center;gap:clamp(5px,1.5vw,8px);max-inline-size:100%}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(5px,1.5vw,8px);max-inline-size:100%}
   .filter{border:1px solid transparent;background:transparent;padding:8px 12px;border-radius:12px;font-size:14px;color:var(--muted)}
   .filters .filter{position:relative;min-block-size:40px;padding:0 clamp(6px,2vw,12px);border-color:#e4d5c2;background:#fffdfa;font-size:clamp(12px,3.4vw,14px);white-space:nowrap}
   .filters .filter[aria-pressed="true"]{border-color:#d9b66a;background:#f9e2ad;color:#573820;font-weight:700}
@@ -152,13 +152,13 @@
 <div class="shell">
   <main>
     <div class="toolbar">
-      <div class="filters" role="group" aria-label="筛选提醒">
-        <button class="filter" type="button" data-filter="all" aria-pressed="true">全部<span class="tab-badge" hidden></span></button>
-        <button class="filter" type="button" data-filter="pending" aria-pressed="false">待提醒<span class="tab-badge" hidden></span></button>
-        <button class="filter" type="button" data-filter="todo" aria-pressed="false">待办事件<span class="tab-badge" hidden></span></button>
-        <button class="filter" type="button" data-filter="history" aria-pressed="false">已完成事件</button>
+      <div class="filters" role="group" aria-label="Filter reminders">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">All<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="pending" aria-pressed="false">Upcoming<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="todo" aria-pressed="false">To-dos<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="history" aria-pressed="false">Completed</button>
       </div>
-      <button class="manual-add" id="manual-add" type="button"><span aria-hidden="true">＋</span>手动添加</button>
+      <button class="manual-add" id="manual-add" type="button"><span aria-hidden="true">＋</span>Add Manually</button>
     </div>
     <div class="waterfall" id="cards"></div>
   </main>
@@ -168,73 +168,73 @@
     <p class="feedback" id="feedback" role="status"></p>
     <p class="feedback" id="notification-status" role="status"></p>
     <p class="feedback" id="calendar-status" role="status"></p>
-    <button type="button" class="filter" id="exact-settings" hidden>允许准点通知</button>
-    <noscript><p class="feedback">当前预览无法运行交互脚本。请在支持 JavaScript 的浏览器中打开网页。</p></noscript>
+    <button type="button" class="filter" id="exact-settings" hidden>Allow Exact Notifications</button>
+    <noscript><p class="feedback">Open this page in a browser with JavaScript enabled.</p></noscript>
     <form class="composer" id="composer">
-      <button type="button" class="mic" id="mic" aria-label="语音输入" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><span class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></button>
-      <input id="phrase" type="text" maxlength="140" autocomplete="off" aria-label="想提醒什么" placeholder="说一句，比如「明天下午三点开会」">
-      <button class="send" type="submit" aria-label="添加事件"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+      <button type="button" class="mic" id="mic" aria-label="Voice Input" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><span class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></button>
+      <input id="phrase" type="text" maxlength="140" autocomplete="off" aria-label="What should we remind you about?" placeholder="Say or type a reminder...">
+      <button class="send" type="submit" aria-label="Add Event"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
     </form>
   </div>
 </div>
 <dialog id="timing-dialog" aria-labelledby="timing-heading">
   <form method="dialog">
-    <div class="editor-head"><h2 id="timing-heading">提醒时间</h2><button class="close" type="submit" aria-label="关闭" autofocus>×</button></div>
+    <div class="editor-head"><h2 id="timing-heading">Reminder Time</h2><button class="close" type="submit" aria-label="Close" autofocus>×</button></div>
   </form>
   <div class="timing-options">
-    <button type="button" class="timing-option" data-minutes="0">准时提醒</button>
-    <button type="button" class="timing-option" data-minutes="15">提前 15 分钟</button>
-    <button type="button" class="timing-option" data-minutes="60">提前 1 小时</button>
-    <button type="button" class="timing-option" data-minutes="240">提前 4 小时</button>
-    <button type="button" class="timing-option" data-minutes="1440">提前一天</button>
-    <button type="button" class="timing-option" id="custom-timing">自定义时间</button>
+    <button type="button" class="timing-option" data-minutes="0">At Event Time</button>
+    <button type="button" class="timing-option" data-minutes="15">15 Minutes Before</button>
+    <button type="button" class="timing-option" data-minutes="60">1 Hour Before</button>
+    <button type="button" class="timing-option" data-minutes="240">4 Hours Before</button>
+    <button type="button" class="timing-option" data-minutes="1440">1 Day Before</button>
+    <button type="button" class="timing-option" id="custom-timing">Custom Time</button>
   </div>
 </dialog>
 <dialog id="editor" aria-labelledby="editor-heading">
   <form id="editor-form">
-    <div class="editor-head"><h2 id="editor-heading">编辑提醒</h2><button class="close" type="button" aria-label="关闭" autofocus>×</button></div>
+    <div class="editor-head"><h2 id="editor-heading">Edit Reminder</h2><button class="close" type="button" aria-label="Close" autofocus>×</button></div>
     <div class="fields">
-      <label class="wide"><span id="editor-title-label">提醒内容</span><input name="title" maxlength="140" required></label>
-      <label data-scheduled>事件日期<input name="date" type="date" required></label>
-      <label data-scheduled>事件时间<input name="time" type="time" required></label>
-      <label data-scheduled>提醒日期<input name="alertDate" type="date" required></label>
-      <label data-scheduled>提醒时间<input name="alertTime" type="time" required></label>
-      <label data-scheduled>提醒频率<select name="repeat"></select></label>
+      <label class="wide"><span id="editor-title-label">Reminder Title</span><input name="title" maxlength="140" required></label>
+      <label data-scheduled>Event Date<input name="date" type="date" required></label>
+      <label data-scheduled>Event Time<input name="time" type="time" required></label>
+      <label data-scheduled>Reminder Date<input name="alertDate" type="date" required></label>
+      <label data-scheduled>Reminder Time<input name="alertTime" type="time" required></label>
+      <label data-scheduled>Repeat<select name="repeat"></select></label>
       <fieldset class="wide repeat-interval" id="custom-repeat" hidden>
-        <legend>每隔</legend>
+        <legend>Every</legend>
         <div class="repeat-interval-controls">
-          <input aria-label="周期数字" type="number" name="repeatInterval" inputmode="numeric" min="1" max="999" step="1" required disabled>
-          <select aria-label="周期单位" name="repeatUnit" disabled>
-            <option value="hour">小时</option><option value="day">天</option><option value="week">周</option><option value="month">月</option><option value="year">年</option>
+          <input aria-label="Repeat Interval" type="number" name="repeatInterval" inputmode="numeric" min="1" max="999" step="1" required disabled>
+          <select aria-label="Repeat Unit" name="repeatUnit" disabled>
+            <option value="hour">Hours</option><option value="day">Days</option><option value="week">Weeks</option><option value="month">Months</option><option value="year">Years</option>
           </select>
         </div>
       </fieldset>
-      <div class="form-field" data-scheduled><span id="alarm-choice-label">闹钟响铃</span><button type="button" id="alarm-choice" aria-haspopup="dialog" aria-labelledby="alarm-choice-label alarm-choice">无闹钟</button></div>
+      <div class="form-field" data-scheduled><span id="alarm-choice-label">Alarm</span><button type="button" id="alarm-choice" aria-haspopup="dialog" aria-labelledby="alarm-choice-label alarm-choice">No Alarm</button></div>
     </div>
     <div class="editor-foot">
-      <div class="create-kind" id="create-kind" role="group" aria-label="添加类型" hidden>
-        <button type="button" data-kind="reminder" aria-pressed="true">添加提醒</button>
-        <button type="button" data-kind="todo" aria-pressed="false">添加待办</button>
+      <div class="create-kind" id="create-kind" role="group" aria-label="Event Type" hidden>
+        <button type="button" data-kind="reminder" aria-pressed="true">Add Reminder</button>
+        <button type="button" data-kind="todo" aria-pressed="false">Add To-do</button>
       </div>
-      <button class="pause" type="button" hidden>暂停提醒</button><button class="pause" id="export-calendar" type="button" hidden>导出到日历</button><button class="save" type="submit">保存</button></div>
+      <button class="pause" type="button" hidden>Pause Reminder</button><button class="pause" id="export-calendar" type="button" hidden>Export to Calendar</button><button class="save" type="submit">Save</button></div>
   </form>
 </dialog>
 <dialog id="developer-dialog" aria-labelledby="developer-heading">
-  <div class="editor-head"><h2 id="developer-heading">开发者 · 语音诊断</h2></div>
+  <div class="editor-head"><h2 id="developer-heading">Developer · Speech Diagnostics</h2></div>
   <pre id="speech-diagnostics" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
   <form method="dialog" class="editor-foot">
-    <button type="button" class="pause" id="refresh-speech-diagnostics">刷新</button>
-    <button type="submit" class="save">关闭</button>
+    <button type="button" class="pause" id="refresh-speech-diagnostics">Refresh</button>
+    <button type="submit" class="save">Close</button>
   </form>
 </dialog>
 <dialog id="alarm-dialog" aria-labelledby="alarm-heading">
   <form method="dialog" id="alarm-form">
-    <div class="editor-head"><h2 id="alarm-heading">闹钟响铃</h2><button class="close" type="submit" value="cancel" aria-label="关闭">×</button></div>
-    <fieldset class="alarm-options" aria-label="响铃方式">
-      <label><input type="radio" name="ring" value="off" checked>无闹钟</label>
-      <label><input type="radio" name="ring" value="on">有闹钟</label>
+    <div class="editor-head"><h2 id="alarm-heading">Alarm</h2><button class="close" type="submit" value="cancel" aria-label="Close">×</button></div>
+    <fieldset class="alarm-options" aria-label="Alarm Options">
+      <label><input type="radio" name="ring" value="off" checked>No Alarm</label>
+      <label><input type="radio" name="ring" value="on">Alarm On</label>
     </fieldset>
-    <div class="editor-foot"><button class="save" type="submit" value="confirm">确定</button></div>
+    <div class="editor-foot"><button class="save" type="submit" value="confirm">Confirm</button></div>
   </form>
 </dialog>
 <script>
@@ -243,8 +243,8 @@
   const clockFormat = new Intl.DateTimeFormat("en-GB", { timeZone, hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
   const today = dateFormat.format(new Date());
   const headerDate = document.querySelector("#header-date");
-  const headerDateFormat = new Intl.DateTimeFormat("zh-CN", { timeZone, month:"long", day:"numeric", weekday:"long" });
-  const recurrence = { none:"一次性提醒", day:"每天", week:"每周", month:"每月", year:"每年" };
+  const headerDateFormat = new Intl.DateTimeFormat("en-US", { timeZone, month:"short", day:"numeric", weekday:"short" });
+  const recurrence = { none:"Does Not Repeat", day:"Daily", week:"Weekly", month:"Monthly", year:"Yearly" };
   const storageKey = "shiji-home-demo-v1";
   const cards = document.querySelector("#cards");
   const filterButtons = [...document.querySelectorAll("[data-filter]")];
@@ -295,12 +295,12 @@
       if (saved) return JSON.parse(saved);
     } catch {}
     return [
-      sample("1", "提交项目方案", 0, "18:00", "17:30", "none", true),
-      sample("2", "下班后去取洗好的衣服，记得带上取衣小票", 0, "19:30", "19:00", "none", false, "小区南门干洗店"),
-      sample("3", "打电话确认周末聚餐", 1, "20:00", "19:45", "week"),
-      { ...sample("4", "交房租", 2, "12:00", "12:00", "month", true), alertDate:shiftDate(today, 1) },
-      { ...sample("5", "带门禁卡", 1, "08:20", "08:10", "day"), done:true },
-      sample("6", "取给妈妈订的生日蛋糕，核对蜡烛和贺卡", 12, "10:00", "09:00", "year", false, "社区面包房 · 前台", true)
+      sample("1", "Submit the project proposal", 0, "18:00", "17:30", "none", true),
+      sample("2", "Pick up the dry cleaning after work and bring the ticket", 0, "19:30", "19:00", "none", false, "Dry cleaner by the south gate"),
+      sample("3", "Call to confirm weekend dinner", 1, "20:00", "19:45", "week"),
+      { ...sample("4", "Pay rent", 2, "12:00", "12:00", "month", true), alertDate:shiftDate(today, 1) },
+      { ...sample("5", "Bring the access card", 1, "08:20", "08:10", "day"), done:true },
+      sample("6", "Pick up Mom's birthday cake and check the candles and card", 12, "10:00", "09:00", "year", false, "Neighborhood bakery · Front desk", true)
     ];
   }
 
@@ -308,7 +308,7 @@
 
   function persist() {
     try { localStorage.setItem(storageKey, JSON.stringify(reminders)); }
-    catch { feedback.textContent = "当前浏览器无法保存，刷新后会恢复示例。"; }
+    catch { feedback.textContent = "This browser could not save your changes."; }
   }
 
   const calendarStatus = document.querySelector("#calendar-status");
@@ -331,10 +331,10 @@
       const { state } = await calendarBridge.sync(events, askPermission);
       if (version !== calendarVersion) return;
       calendarStatus.textContent = state === "ready"
-        ? (askPermission ? "已同步到系统日历。" : "")
-        : askPermission ? "日历访问未开启，可在系统设置中授权。" : "";
+        ? (askPermission ? "Synced to Calendar." : "")
+        : askPermission ? "Allow calendar access in Settings." : "";
     } catch (error) {
-      if (version === calendarVersion) calendarStatus.textContent = "日历同步失败，请检查日历账户后重试。";
+      if (version === calendarVersion) calendarStatus.textContent = "Calendar sync failed. Check your calendar account and try again.";
       console.error(error);
     }
   }
@@ -345,7 +345,7 @@
     const event = calendarEvent(item);
     if (window.shijiCalendarEditor) {
       try { await window.shijiCalendarEditor.open(event); }
-      catch { calendarStatus.textContent = "无法打开系统日历。"; }
+      catch { calendarStatus.textContent = "Could not open Calendar."; }
       return;
     }
     const stamp = time => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -371,7 +371,7 @@
 
   async function syncNotifications(askPermission = false) {
     if (!notificationBridge) {
-      if (askPermission) notificationStatus.textContent = "已保存在网页，退出后通知需在手机 App 中启用。";
+      if (askPermission) notificationStatus.textContent = "Saved in the browser. Use the mobile app for notifications when it is closed.";
       return;
     }
     const version = ++syncVersion;
@@ -380,24 +380,24 @@
       if (version !== syncVersion) return;
       exactSettings.hidden = result.notification !== "inexact" && result.alarm !== "exact";
       const alarmMessage = ({
-        unsupported: "此系统版本不支持闹钟。",
-        permission: "闹钟权限未开启，可在系统设置中授权。",
-        exact: "请开启准点通知权限，以使用紧急闹钟。",
-        partial: "部分紧急闹钟未能安排。"
+        unsupported: "Alarms are unavailable on this OS version.",
+        permission: "Allow alarm access in Settings.",
+        exact: "Allow exact notifications to use alarms.",
+        partial: "Some alarms could not be scheduled."
       })[result.alarm];
       const notificationMessage = ({
-        scheduled: askPermission || alarmMessage ? "已安排系统通知。" : "",
-        permission: "未开启通知权限，可在系统设置中开启「AlterMe」通知。",
-        inexact: "已安排普通通知，送达时间可能延迟。",
-        empty: askPermission && !result.usedAlarm && !alarmMessage ? "没有安排在未来的提醒。" : ""
+        scheduled: askPermission || alarmMessage ? "Notifications scheduled." : "",
+        permission: "Allow notifications for AlterMe in Settings.",
+        inexact: "Notifications scheduled. Delivery may be delayed.",
+        empty: askPermission && !result.usedAlarm && !alarmMessage ? "No upcoming reminders to schedule." : ""
       })[result.notification];
       notificationStatus.textContent = [
-        askPermission && result.usedAlarm ? "已安排紧急闹钟。" : "",
+        askPermission && result.usedAlarm ? "Alarm scheduled." : "",
         alarmMessage,
         notificationMessage
       ].filter(Boolean).join(" ");
     } catch (error) {
-      if (version === syncVersion) notificationStatus.textContent = "通知安排失败。请检查权限后重新打开 App。";
+      if (version === syncVersion) notificationStatus.textContent = "Could not schedule notifications. Check permissions and reopen the app.";
       console.error(error);
     }
   }
@@ -406,7 +406,7 @@
     try {
       await notificationBridge.openExactSettings();
     } catch {
-      notificationStatus.textContent = "请在系统设置的「闹钟和提醒」中允许「AlterMe」。";
+      notificationStatus.textContent = "Allow AlterMe under Alarms & reminders in Settings.";
     }
   });
   document.addEventListener("visibilitychange", () => {
@@ -423,20 +423,20 @@
     return node;
   }
 
-  const repeatUnits = { hour:"小时", day:"天", week:"周", month:"月", year:"年" };
+  const repeatUnits = { hour:"Hours", day:"Days", week:"Weeks", month:"Months", year:"Years" };
   const usesCustomRepeat = (unit, interval) => unit === "hour" || (interval > 1 && Boolean(repeatUnits[unit]));
 
   function setOptions(select, value, interval = 1) {
     for (const [key, label] of Object.entries(recurrence)) select.add(new Option(label, key));
     if (usesCustomRepeat(value, interval)) {
-      const saved = new Option("每 " + interval + " " + repeatUnits[value], "saved-custom");
+      const saved = new Option("Every " + interval + " " + repeatUnits[value].toLowerCase().replace(/s$/, "") + (interval === 1 ? "" : "s"), "saved-custom");
       if (value === "day" && interval === 30) {
         saved.hidden = true;
         saved.disabled = true;
       }
       select.add(saved);
     }
-    select.add(new Option("自定义周期", "custom"));
+    select.add(new Option("Custom Repeat", "custom"));
     select.value = usesCustomRepeat(value, interval) ? "saved-custom" : value;
   }
 
@@ -460,12 +460,12 @@
 
   function timingLabel(item) {
     const minutes = timingOffset(item);
-    if (minutes === 0) return "准时提醒";
-    if (minutes > 0 && minutes % 1440 === 0) return "提前" + minutes / 1440 + "天提醒";
-    if (minutes > 0 && minutes % 60 === 0) return "提前" + minutes / 60 + "小时提醒";
-    if (minutes > 0 && minutes < 60) return "提前" + minutes + "分钟提醒";
+    if (minutes === 0) return "At Event Time";
+    if (minutes > 0 && minutes % 1440 === 0) return minutes / 1440 + (minutes === 1440 ? " day before" : " days before");
+    if (minutes > 0 && minutes % 60 === 0) return minutes / 60 + (minutes === 60 ? " hour before" : " hours before");
+    if (minutes > 0 && minutes < 60) return minutes + (minutes === 1 ? " minute before" : " minutes before");
     const alertTime = item.alertDate === item.date ? item.alertTime : shortDate(item.alertDate) + " " + item.alertTime;
-    return alertTime + " 提醒";
+    return "At " + alertTime;
   }
 
   function isPast(item, now) {
@@ -613,7 +613,7 @@
     cards.replaceChildren();
     const now = Date.now();
     headerDate.dateTime = dateFormat.format(now);
-    headerDate.textContent = headerDateFormat.format(now).replace("星期", " 星期");
+    headerDate.textContent = headerDateFormat.format(now);
     const items = reminders.filter(item => visible(item, now)).sort((a, b) =>
       Number(Boolean(a.done)) - Number(Boolean(b.done)) ||
       Number(Boolean(a.paused)) - Number(Boolean(b.paused)) ||
@@ -626,7 +626,7 @@
       badge.textContent = String(count);
       badge.hidden = count === 0;
     }
-    if (!items.length) cards.append(element("p", "empty", "这里还没有事件"));
+    if (!items.length) cards.append(element("p", "empty", "No events here yet"));
     for (const item of items) {
       const row = element("article", "reminder-row");
       row.dataset.reminderId = item.id;
@@ -634,10 +634,10 @@
       card.dataset.paused = item.paused;
       card.dataset.done = Boolean(item.done);
       const date = item.todo ? element("div", "event-date todo-label") : element("time", "event-date");
-      if (item.todo) date.append(element("strong", "", "待办"));
+      if (item.todo) date.append(element("strong", "", "To-do"));
       else {
         date.dateTime = item.date + "T" + item.time;
-        date.setAttribute("aria-label", "事件时间 " + item.date + " " + item.time);
+        date.setAttribute("aria-label", "Event Time " + item.date + " " + item.time);
         date.append(element("strong", "", shortDate(item.date)), element("span", "", item.time));
       }
       const body = element("div", "card-body");
@@ -653,7 +653,7 @@
         const settings = element("div", "settings");
         const repeat = element("label", "repeat");
         const select = element("select");
-        select.setAttribute("aria-label", item.title + "的提醒频率");
+        select.setAttribute("aria-label", "Repeat for " + item.title);
         setOptions(select, item.repeat, item.repeatInterval);
         select.addEventListener("change", () => {
           if (select.value === "custom") {
@@ -673,19 +673,19 @@
           syncCalendar();
         });
         repeat.append(select);
-        const timing = element("button", "timing", item.paused && !item.done ? "已暂停" : timingLabel(item));
+        const timing = element("button", "timing", item.paused && !item.done ? "Paused" : timingLabel(item));
         timing.type = "button";
-        timing.title = "提醒时间 " + item.alertDate + " " + item.alertTime;
+        timing.title = "Reminder Time " + item.alertDate + " " + item.alertTime;
         timing.setAttribute("aria-label", item.title + " · " + timing.textContent + " · " + timing.title);
         timing.addEventListener("click", () => openTimingMenu(item));
         const toggle = element("button", "alarm-toggle");
         toggle.type = "button";
         const icon = element("span", "alarm-icon");
         icon.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6m17-3 3 3M6 19l-2 2m14-2 2 2"/></svg>';
-        toggle.append(icon, element("span", "", "添加至闹钟"));
+        toggle.append(icon, element("span", "", "Add Alarm"));
         toggle.setAttribute("role", "switch");
-        toggle.setAttribute("aria-label", item.title + " · 闹钟");
-        toggle.title = item.urgent ? "取消闹钟" : "设为闹钟";
+        toggle.setAttribute("aria-label", item.title + " · Alarm");
+        toggle.title = item.urgent ? "Remove Alarm" : "Set Alarm";
         toggle.setAttribute("aria-checked", item.urgent);
         toggle.addEventListener("click", () => {
           item.urgent = !item.urgent;
@@ -702,7 +702,7 @@
         settings.append(scheduleSettings);
         body.append(settings, alarmControl);
       } else if (!item.done) {
-        const convert = element("button", "todo-convert", "设为提醒");
+        const convert = element("button", "todo-convert", "Convert to Reminder");
         convert.type = "button";
         convert.addEventListener("click", () => openEditor(item, true));
         body.append(convert);
@@ -717,7 +717,7 @@
       const mark = element("span", "done-mark");
       mark.setAttribute("aria-hidden", "true");
       done.type = "button";
-      const doneLabel = (item.done ? "恢复待办" : "办结") + " · " + item.title;
+      const doneLabel = (item.done ? "Reopen" : "Complete") + " · " + item.title;
       done.setAttribute("aria-label", doneLabel);
       done.title = doneLabel;
       done.setAttribute("aria-pressed", Boolean(item.done));
@@ -736,13 +736,13 @@
         continue;
       }
       const swipeArea = element("div", "swipe-area");
-      const remove = element("button", "swipe-delete", "删除");
+      const remove = element("button", "swipe-delete", "Delete");
       remove.type = "button";
       remove.tabIndex = -1;
-      remove.setAttribute("aria-label", "删除 · " + item.title);
+      remove.setAttribute("aria-label", "Delete · " + item.title);
       remove.addEventListener("click", () => {
         reminders = reminders.filter(reminder => reminder.id !== item.id);
-        feedback.textContent = item.todo ? "已删除待办" : "已删除提醒";
+        feedback.textContent = item.todo ? "To-do deleted" : "Reminder deleted";
         persist();
         syncNotifications();
         syncCalendar();
@@ -761,8 +761,8 @@
     filter = next;
     const todo = next === "todo";
     composer.dataset.mode = todo ? "todo" : "reminder";
-    phrase.placeholder = todo ? "输入待办内容…" : reminderPrompt;
-    send.setAttribute("aria-label", todo ? "添加待办" : "添加事件");
+    phrase.placeholder = todo ? "Enter a to-do..." : reminderPrompt;
+    send.setAttribute("aria-label", todo ? "Add To-do" : "Add Event");
     for (const button of filterButtons) button.setAttribute("aria-pressed", button.dataset.filter === filter);
     render();
   }
@@ -789,7 +789,7 @@
       item.alertTime = clockFormat.format(alert);
       item.example = false;
       timingDialog.close();
-      feedback.textContent = "已更新提醒时间";
+      feedback.textContent = "Reminder time updated";
       saveAndShow(item.id);
     });
   }
@@ -810,15 +810,15 @@
     for (const button of kindButtons) {
       button.setAttribute("aria-pressed", (button.dataset.kind === "todo") === todo);
     }
-    editorTitleLabel.textContent = todo ? "标题" : "提醒内容";
+    editorTitleLabel.textContent = todo ? "Title" : "Reminder Title";
     for (const group of scheduledFields) {
       group.hidden = todo;
       const field = group.querySelector("input, select");
       if (field) field.disabled = todo;
     }
     updateRepeatFields();
-    editorHeading.textContent = creating ? (todo ? "手动添加待办" : "手动添加提醒")
-      : convertingTodo ? "设为提醒" : todo ? "编辑待办" : "编辑提醒";
+    editorHeading.textContent = creating ? (todo ? "New To-do" : "New Reminder")
+      : convertingTodo ? "Convert to Reminder" : todo ? "Edit To-do" : "Edit Reminder";
   }
 
   for (const button of kindButtons) {
@@ -852,8 +852,8 @@
     updateEditorKind(Boolean(editingTodo), create);
     pauseButton.hidden = create || Boolean(item.todo);
     calendarExport.hidden = create || Boolean(item.todo) || Boolean(calendarBridge);
-    calendarExport.textContent = window.shijiCalendarEditor ? "添加到日历" : "导出到日历";
-    pauseButton.textContent = item.paused ? "恢复提醒" : "暂停提醒";
+    calendarExport.textContent = window.shijiCalendarEditor ? "Add to Calendar" : "Export to Calendar";
+    pauseButton.textContent = item.paused ? "Resume Reminder" : "Pause Reminder";
     dialog.showModal();
   }
   fields.date.addEventListener("input", () => {
@@ -866,7 +866,7 @@
   fields.alertTime.addEventListener("input", () => { customAlertTime = true; });
 
   function updateAlarmChoice() {
-    alarmChoice.textContent = editedAlarm ? "有闹钟" : "无闹钟";
+    alarmChoice.textContent = editedAlarm ? "Alarm On" : "No Alarm";
   }
   alarmChoice.addEventListener("click", () => {
     alarmOptions.value = editedAlarm ? "on" : "off";
@@ -919,7 +919,7 @@
       reminders.push(existing);
       manualDraft = undefined;
     }
-    feedback.textContent = convertingTodo ? "已设为提醒" : existing.todo ? "已保存待办" : "已保存提醒";
+    feedback.textContent = convertingTodo ? "Converted to reminder" : existing.todo ? "To-do saved" : "Reminder saved";
     dialog.close();
     saveAndShow(existing.id);
   });
@@ -971,13 +971,89 @@
     return minutes > 0 ? { text:match[0], minutes } : null;
   }
 
+  function englishSchedule(input, now) {
+    if (!/[a-z]/i.test(input)) return input;
+    const weekdays = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+    const months = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+    const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+    const tens = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+    const words = `(?:${tens.join("|")})(?:[ -](?:${small.slice(1,10).join("|")}))?|${small.join("|")}|an?|half`;
+    const quantity = `(?:\\d{1,4}(?:\\.\\d{1,3})?|${words})`;
+    const unit = "(?:minutes?|hours?|days?|weeks?)";
+    const duration = `${quantity}\\s+${unit}`;
+    const minutesPerUnit = { minute:1, hour:60, day:1440, week:10080 };
+    function number(value) {
+      if (/^\d/.test(value)) return Number(value);
+      if (/^an?$/.test(value)) return 1;
+      if (value === "half") return 0.5;
+      if (small.includes(value)) return small.indexOf(value);
+      const [ten, one] = value.split(/[ -]/);
+      return (tens.indexOf(ten) + 2) * 10 + (one ? small.indexOf(one) : 0);
+    }
+    function durationMinutes(value) {
+      return [...value.toLowerCase().matchAll(new RegExp(`(${quantity})\\s+(${unit})`, "g"))]
+        .reduce((total, [, amount, kind]) => total + number(amount) * minutesPerUnit[kind.replace(/s$/, "")], 0);
+    }
+  
+    const currentDate = dateFormat.format(now);
+    const weekdayIndex = new Date(currentDate + "T12:00:00Z").getUTCDay();
+    const dayPattern = weekdays.join("|");
+    const monthPattern = months.map(month => month.length === 3 ? month : `${month}|${month.slice(0,3)}`).join("|");
+    const mx = `(${monthPattern})\\.?`;
+    const day = "(\\d{1,2})(?:st|nd|rd|th)?";
+    const explicitDate = (month, date, year) => `${year ? year + "年" : ""}${months.findIndex(name => name.startsWith(month.toLowerCase().slice(0,3))) + 1}月${date}日`;
+    const linkedDuration = `${duration}(?:(?:\\s*,\\s*|\\s+)(?:and\\s+)?${duration})*`;
+    const delayPattern = new RegExp(`\\b(?:in\\s+(?:${linkedDuration}|half\\s+an\\s+hour)|${linkedDuration}\\s+(?:from now|later)|after\\s+${linkedDuration})\\b`, "gi");
+    const advancePattern = new RegExp(`\\b(?:(${linkedDuration})|half\\s+an\\s+hour)\\s+(?:early|before(?:hand|\\s+the\\s+event)?|in\\s+advance)\\b`, "gi");
+    return input
+      .replace(/^\s*(?:(?:please\s+)?remind\s+me(?:\s+to)?|(?:please\s+)?set\s+(?:a\s+)?reminder(?:\s+to)?)\b/i, "")
+      .replace(advancePattern, (match, span) => ` 提前${span ? durationMinutes(span) : 30}分钟提醒 `)
+      .replace(delayPattern, match => {
+        const amount = /half\s+an\s+hour/i.test(match) ? 30 : durationMinutes(match);
+        if (!(amount > 0)) return match;
+        const days = Math.floor(amount / 1440);
+        const remainder = Math.round((amount - days * 1440) * 1000) / 1000;
+        return ` ${days ? days + "天" : ""}${remainder ? remainder + "分钟" : ""}以后 `;
+      })
+      .replace(/\b(?:no alarm|without (?:an? )?alarm|(?:don't|do not)(?:\s+set)?\s+(?:an?\s+)?alarm|notification only)\b/gi, " 不用闹钟 ")
+      .replace(/\b(?:with (?:an?\s+)?alarm|(?:set|enable|turn on)\s+(?:an?\s+)?(?:system\s+)?alarm|ring an alarm)\b/gi, " 设置闹钟 ")
+      .replace(/\b(?:once only|just once|one[- ]time(?: reminder)?)\b/gi, " 只提醒一次 ")
+      .replace(new RegExp(`\\bevery\\s+(${dayPattern})s?\\b`, "gi"), (_, value) => ` 每周${weekdays.indexOf(value.toLowerCase()) || 7} `)
+      .replace(/\b(?:monthly|every month)(?:\s+on\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?)\b/gi, (_, value) => ` 每月${value}日 `)
+      .replace(new RegExp(`\\b(?:every|once\\s+every)\\s+(?:(${quantity})\\s+)?(hours?|days?|weeks?|months?|years?)\\b`, "gi"), (_, amount, kind) => {
+        const interval = amount ? number(amount.toLowerCase()) : 1;
+        const label = {hour:"小时",day:"天",week:"周",month:"月",year:"年"}[kind.toLowerCase().replace(/s$/, "")];
+        return Number.isInteger(interval) && interval > 0 && interval <= 999 ? ` 每${interval}${label} ` : _;
+      })
+      .replace(/\b(?:hourly|daily|weekly|monthly|yearly|annually)\b/gi, value => ` ${{hourly:"每小时",daily:"每天",weekly:"每周",monthly:"每月",yearly:"每年",annually:"每年"}[value.toLowerCase()]} `)
+      .replace(new RegExp(`\\b(?:on\\s+)?${mx}\\s+${day}(?:,?\\s+(\\d{4}))?\\b`, "gi"), (_, month, date, year) => ` ${explicitDate(month,date,year)} `)
+      .replace(new RegExp(`\\b(?:on\\s+)?${day}\\s+(?:of\\s+)?${mx}(?:,?\\s+(\\d{4}))?\\b`, "gi"), (_, date, month, year) => ` ${explicitDate(month,date,year)} `)
+      .replace(/\b(?:on\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (_, month, day, year) => ` ${year}年${month}月${day}日 `)
+      .replace(/\bon\s+(?=\d{4}[-/]\d{1,2}[-/]\d{1,2}\b)/gi," ")
+      .replace(/\b(?:the\s+day\s+after\s+tomorrow|tomorrow|today|tonight)\b/gi, value => ` ${{"the day after tomorrow":"后天",tomorrow:"明天",today:"今天",tonight:"今天晚上"}[value.toLowerCase().replace(/\s+/g," ")]} `)
+      .replace(new RegExp(`\\b(?:on\\s+)?next\\s+(${dayPattern}|week|month|year)\\b`, "gi"), (_, value) => {
+        const target = weekdays.indexOf(value.toLowerCase());
+        if (target >= 0) return ` ${shiftDate(currentDate, 7 - (weekdayIndex + 6) % 7 + (target + 6) % 7)} `;
+        return ` ${firstRepeatDate(currentDate, value.toLowerCase(), 1)} `;
+      })
+      .replace(new RegExp(`\\b(?:on\\s+|this\\s+)?(${dayPattern})\\b`, "gi"), (_, value) => ` 周${weekdays.indexOf(value.toLowerCase()) || 7} `)
+      .replace(new RegExp(`\\b(?:at\\s+)?(?:(\\d{1,2})(?::([0-5]\\d))?|(${words}))\\s*([ap])\\.?m\\b\\.?`, "gi"), (match, digits, mins, word, meridiem) => {
+        const hour = digits ? Number(digits) : number(word.toLowerCase());
+        return hour >= 1 && hour <= 12 ? ` ${hour % 12 + (meridiem.toLowerCase() === "p" ? 12 : 0)}:${mins || "00"} ` : match;
+      })
+      .replace(/\b(?:at\s+)?(noon|midnight)\b/gi, (_, value) => value.toLowerCase() === "noon" ? " 12:00 " : " 00:00 ")
+      .replace(/\bat\s+(?=(?:[01]?\d|2[0-3]):[0-5]\d\b)/gi, " ")
+      .replace(/\bat\s+([01]?\d|2[0-3])\s+o['’]clock\b/gi, " $1:00 ")
+      .replace(/\bto(?=\s+\S)/i, (value, index, text) => /^\s*(?:[\d:.年月日分钟以后今天明后晚上周每\s-]+)?$/.test(text.slice(0,index)) ? " " : value);
+  }
+
   function draft(input, now = new Date()) {
     const defaultTimestamp = new Date((Math.floor(+now / 3600000) + 1) * 3600000);
     const currentDate = dateFormat.format(now);
     const defaultDate = dateFormat.format(defaultTimestamp);
     const defaultTime = clockFormat.format(defaultTimestamp);
     const [year, month] = currentDate.split("-").map(Number);
-    let text = input.normalize("NFKC")
+    let text = englishSchedule(input.normalize("NFKC"), now)
       .replace(/明早|明晚|后早|今早|今晚/g, word => ({
         明早:"明天早上", 明晚:"明天晚上", 后早:"后天早上", 今早:"今天早上", 今晚:"今天晚上"
       })[word]);
@@ -989,7 +1065,7 @@
     }
 
     const place = take(/(?:地点\s*:\s*|[,，]\s*在)([^,，。;；]+)/);
-    const advance = take(/提前\s*(半|[\d零〇一二两三四五六七八九十]{1,3})\s*(分钟|小时|天)(?:提醒)?/);
+    const advance = take(/提前\s*(半|\d{1,8}(?:\.\d{1,3})?|[零〇一二两三四五六七八九十]{1,3})\s*(分钟|小时|天)(?:提醒)?/);
     const delay = relativeDelay(text);
     const relativeTimestamp = delay
       ? new Date(Math.ceil((+now + delay.minutes * 60000) / 60000) * 60000)
@@ -1084,7 +1160,7 @@
     const alarm = take(/(?:需要|用|开启|打开|设(?:置|为|个)?|加个|加)\s*(?:一个|个)?\s*(?:系统)?闹[钟表](?:提醒(?!我)|响铃)?|闹[钟表]提醒|(?:到点|准点)?响铃|紧急提醒|(?:^|[\s,，。])(?:闹[钟表]|紧急)(?=$|[\s,，。])/);
 
     const advanceUnit = advance ? ({ 分钟:1, 小时:60, 天:1440 })[advance[2]] : 0;
-    const advanceAmount = advance?.[1] === "半" ? 0.5 : spokenNumber(advance?.[1] || "");
+    const advanceAmount = advance?.[1] === "半" ? 0.5 : (/^\d/.test(advance?.[1] || "") ? Number(advance[1]) : spokenNumber(advance?.[1] || ""));
     const eventTime = Date.parse(date + "T" + time + ":00+08:00");
     const alert = new Date(eventTime - (advanceAmount > 0 ? advanceAmount * advanceUnit * 60000 : 0));
     if (customUnit) text = text.replace(/^\s*从(?=\s*开始)/, "").replace(/^\s*开始(?=[\s，,。]|$)/, "");
@@ -1092,11 +1168,11 @@
       .trim().replace(/\s+/g, " ");
 
     if (!(relative || explicit || weekday || recognizedTime || relativeTimestamp || repeat !== "none")) {
-      return { title:title || "新待办", todo:true, location:place?.[1].trim() || "", urgent:false };
+      return { title:title || "New To-do", todo:true, location:place?.[1].trim() || "", urgent:false };
     }
 
     return {
-      title:title || "新提醒",
+      title:title || "New Reminder",
       date, time, alertDate:dateFormat.format(alert), alertTime:clockFormat.format(alert),
       location:place?.[1].trim() || "", repeat, repeatInterval:customUnit ? interval : 1,
       urgent:!noAlarm && Boolean(alarm)
@@ -1126,7 +1202,7 @@
     event.preventDefault();
     const text = phrase.value.trim();
     if (!text) {
-      feedback.textContent = "点麦克风说一句，或直接输入提醒内容。";
+      feedback.textContent = "Tap the microphone or type a reminder.";
       phrase.focus();
       return;
     }
@@ -1136,9 +1212,9 @@
     reminders.push(item);
     phrase.value = "";
     phrase.blur();
-    feedback.textContent = item.todo ? "已创建待办" : item.repeat === "none"
-      ? "已创建提醒"
-      : "已创建重复提醒 · 首次提醒 " + item.alertDate + " " + item.alertTime;
+    feedback.textContent = item.todo ? "To-do added" : item.repeat === "none"
+      ? "Reminder added"
+      : "Repeating reminder added · First alert: " + item.alertDate + " " + item.alertTime;
     saveAndShow(item.id);
   });
 
@@ -1150,9 +1226,9 @@
 
   function refreshSpeechDiagnostics() {
     speechDiagnostics.textContent = [
-      "识别引擎：" + (Recognition ? "浏览器语音识别" : "不可用"),
-      "浏览器语言：" + (navigator.language || "—"),
-      "识别配置：" + (Recognition ? "zh-CN" : "—")
+      "Recognition engine: " + (Recognition ? "Browser speech recognition" : "Unavailable"),
+      "Browser language: " + (navigator.language || "—"),
+      "Recognition locale: " + (Recognition ? "en-US" : "—")
     ].join("\n");
   }
 
@@ -1184,7 +1260,7 @@
 
   mic.addEventListener("click", () => {
     if (!Recognition) {
-      feedback.textContent = "当前浏览器不支持语音识别，可以在下方输入。";
+      feedback.textContent = "This browser does not support speech recognition. You can type instead.";
       phrase.focus();
       return;
     }
@@ -1194,22 +1270,22 @@
     }
 
     const session = new Recognition();
-    session.lang = "zh-CN";
+    session.lang = "en-US";
     session.interimResults = true;
     session.continuous = true;
     let hasText = false;
     let failed = false;
     recognition = session;
     mic.setAttribute("aria-pressed", "true");
-    feedback.textContent = "正在打开麦克风…";
+    feedback.textContent = "Opening the microphone...";
 
     function showStatus(message) {
       if (recognition === session && feedback.textContent !== message) feedback.textContent = message;
     }
-    session.onaudiostart = () => showStatus("正在听，可以开始说话。");
-    session.onsoundstart = () => showStatus("检测到声音…");
-    session.onspeechstart = () => showStatus("听到你说话了，正在识别…");
-    session.onspeechend = () => showStatus(hasText ? "可以继续说，或点箭头提交。" : "正在识别…");
+    session.onaudiostart = () => showStatus("Listening. You can start speaking.");
+    session.onsoundstart = () => showStatus("Sound detected...");
+    session.onspeechstart = () => showStatus("Speech detected. Transcribing...");
+    session.onspeechend = () => showStatus(hasText ? "Keep speaking or tap the arrow to add it." : "Transcribing...");
     session.onresult = event => {
       if (recognition !== session) return;
       const words = Array.from(event.results, result => result[0]?.transcript.trim()).filter(Boolean);
@@ -1217,22 +1293,22 @@
       hasText = true;
       phrase.value = words.join(" ").slice(0, 140);
       phrase.scrollLeft = phrase.scrollWidth;
-      showStatus("正在转成文字，可以继续说。");
+      showStatus("Transcribing. Keep speaking.");
     };
     session.onerror = event => {
       if (recognition !== session) return;
       failed = true;
       const messages = {
-        "not-allowed": "网页没有麦克风权限，请在浏览器中允许。",
-        "audio-capture": "麦克风不可用，可以改用文字输入。",
-        "no-speech": "没有听到清晰的语音，请再试一次。",
-        network: "浏览器语音服务连接失败，请重试。"
+        "not-allowed": "Allow microphone access in your browser.",
+        "audio-capture": "Microphone unavailable. You can type instead.",
+        "no-speech": "No clear speech detected. Try again.",
+        network: "Could not connect to the speech service. Try again."
       };
-      showStatus(messages[event.error] || "暂时无法识别语音，可以改用文字输入。");
+      showStatus(messages[event.error] || "Could not recognize speech. You can type instead.");
     };
     session.onend = () => {
       if (recognition !== session) return;
-      if (!failed) showStatus(hasText ? "识别完成，点箭头创建提醒。" : "未识别到语音，可以重试。");
+      if (!failed) showStatus(hasText ? "Transcription complete. Tap the arrow to add it." : "No speech detected. Try again.");
       recognition = undefined;
       mic.setAttribute("aria-pressed", "false");
     };
@@ -1242,7 +1318,7 @@
     } catch {
       recognition = undefined;
       mic.setAttribute("aria-pressed", "false");
-      feedback.textContent = "麦克风暂不可用，可以改用文字输入。";
+      feedback.textContent = "Microphone unavailable. You can type instead.";
     }
   });
 
