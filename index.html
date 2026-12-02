@@ -20,14 +20,12 @@
   .mark{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:#f8d58a;color:#684420}
   svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   main{padding-bottom:145px}
-  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-  .filters{display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding:3px;background:#f9ebd9;border:1px solid #edddc9;border-radius:16px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .filters{display:flex;align-items:center;gap:clamp(5px,1.5vw,8px);max-inline-size:100%}
   .filter{border:1px solid transparent;background:transparent;padding:8px 12px;border-radius:12px;font-size:14px;color:var(--muted)}
-  .filter[aria-pressed="true"]{border-color:#eddbc3;background:#fffdf8;color:var(--accent);font-weight:700;box-shadow:0 2px 4px #70432313}
-  .toolbar{flex-wrap:wrap}
-  .filters [data-filter]{white-space:nowrap}
-  .filters .todo-filter{display:inline-flex;align-items:center;gap:3px}
-  .todo-count{align-self:flex-start;margin-block-start:-3px;font-size:10px;font-weight:700;line-height:1;color:#a03229;font-variant-numeric:tabular-nums}
+  .filters .filter{position:relative;min-block-size:40px;padding:0 clamp(6px,2vw,12px);border-color:#e4d5c2;background:#fffdfa;font-size:clamp(12px,3.4vw,14px);white-space:nowrap}
+  .filters .filter[aria-pressed="true"]{border-color:#d9b66a;background:#f9e2ad;color:#573820;font-weight:700}
+  .tab-badge{position:absolute;inset-block-start:-7px;inset-inline-end:2px;padding-inline:2px;border-radius:4px;background:var(--paper);color:#b8322e;font-size:10px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none}
   .manual-add{margin-inline-start:auto;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 3px;border:0;background:none;color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}
   .manual-add span{font-size:18px;line-height:1}
   .waterfall{display:flex;flex-direction:column;gap:14px}
@@ -145,11 +143,11 @@
   </header>
   <main>
     <div class="toolbar">
-      <div class="filters" aria-label="筛选提醒">
-        <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
-        <button class="filter" type="button" data-filter="pending" aria-pressed="false">待提醒</button>
-        <button class="filter todo-filter" type="button" data-filter="todo" aria-pressed="false" aria-label="待办事件">待办事件<span class="todo-count" id="todo-count" aria-hidden="true">0</span></button>
-        <button class="filter" type="button" data-filter="history" aria-pressed="false">已完成</button>
+      <div class="filters" role="group" aria-label="筛选提醒">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">全部<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="pending" aria-pressed="false">待提醒<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="todo" aria-pressed="false">待办事件<span class="tab-badge" hidden></span></button>
+        <button class="filter" type="button" data-filter="history" aria-pressed="false">已完成事件</button>
       </div>
       <button class="manual-add" id="manual-add" type="button"><span aria-hidden="true">＋</span>手动添加</button>
     </div>
@@ -454,10 +452,10 @@
       Date.parse(item.alertDate + "T" + item.alertTime + ":00+08:00") <= now);
   }
 
-  function visible(item, now) {
-    if (filter === "todo") return item.todo && !item.done;
-    if (filter === "history") return isPast(item, now);
-    return !isPast(item, now) && (filter === "all" || !item.todo);
+  function visible(item, now, kind = filter) {
+    if (kind === "todo") return item.todo && !item.done;
+    if (kind === "history") return isPast(item, now);
+    return !isPast(item, now) && (kind === "all" || !item.todo);
   }
 
   function attachSwipe(area, card, remove) {
@@ -600,9 +598,13 @@
       Number(Boolean(a.paused)) - Number(Boolean(b.paused)) ||
       Number(Boolean(a.todo)) - Number(Boolean(b.todo)) ||
       (a.date || "").concat(a.time || "").localeCompare((b.date || "") + (b.time || "")));
-    const todoCount = reminders.filter(item => item.todo && !item.done).length;
-    document.querySelector("#todo-count").textContent = todoCount;
-    document.querySelector('[data-filter="todo"]').setAttribute("aria-label", "待办事件，" + todoCount + " 项");
+    for (const button of filterButtons) {
+      const badge = button.querySelector(".tab-badge");
+      if (!badge) continue;
+      const count = reminders.filter(item => visible(item, now, button.dataset.filter)).length;
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
     if (!items.length) cards.append(element("p", "empty", "这里还没有事件"));
     for (const item of items) {
       const row = element("article", "reminder-row");
