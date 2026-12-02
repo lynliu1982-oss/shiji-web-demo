@@ -88,6 +88,7 @@
   @keyframes recording-wave{from{transform:scaleY(.42)}to{transform:scaleY(1)}}
   @media(prefers-reduced-motion:reduce){.waveform span{animation:none}}
   .send{background:#f8cf7e;color:#573519}
+  .composer[data-mode="todo"] .send{background:#77aa7d;color:#fff}
   .composer input{min-inline-size:0;flex:1;border:0;background:none;color:var(--ink);padding:9px 0;font-size:1rem}
   .composer input::placeholder{color:var(--muted)}
   .composer input:focus{outline:none}
@@ -241,7 +242,10 @@
   let timingItem;
   const editor = document.querySelector("#editor-form");
   const fields = editor.elements;
+  const composer = document.querySelector("#composer");
   const phrase = document.querySelector("#phrase");
+  const reminderPrompt = phrase.placeholder;
+  const send = composer.querySelector(".send");
   const mic = document.querySelector("#mic");
   const feedback = document.querySelector("#feedback");
   const pauseButton = editor.querySelector(".pause");
@@ -736,6 +740,10 @@
 
   function changeFilter(next) {
     filter = next;
+    const todo = next === "todo";
+    composer.dataset.mode = todo ? "todo" : "reminder";
+    phrase.placeholder = todo ? "输入待办内容…" : reminderPrompt;
+    send.setAttribute("aria-label", todo ? "添加待办" : "添加事件");
     for (const button of filterButtons) button.setAttribute("aria-pressed", button.dataset.filter === filter);
     render();
   }
@@ -1082,7 +1090,7 @@
     return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
   }
 
-  document.querySelector("#composer").addEventListener("submit", event => {
+  composer.addEventListener("submit", event => {
     event.preventDefault();
     const text = phrase.value.trim();
     if (!text) {
