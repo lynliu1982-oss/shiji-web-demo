@@ -24,7 +24,12 @@
   .filters{display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding:3px;background:#f9ebd9;border:1px solid #edddc9;border-radius:16px}
   .filter{border:1px solid transparent;background:transparent;padding:8px 12px;border-radius:12px;font-size:14px;color:var(--muted)}
   .filter[aria-pressed="true"]{border-color:#eddbc3;background:#fffdf8;color:var(--accent);font-weight:700;box-shadow:0 2px 4px #70432313}
-  .count{font-size:12px;color:var(--muted);white-space:nowrap}
+  .toolbar{flex-wrap:wrap}
+  .filters [data-filter]{white-space:nowrap}
+  .filters .todo-filter{display:inline-flex;align-items:center;gap:3px}
+  .todo-count{align-self:flex-start;margin-block-start:-3px;font-size:10px;font-weight:700;line-height:1;color:#a03229;font-variant-numeric:tabular-nums}
+  .manual-add{margin-inline-start:auto;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 3px;border:0;background:none;color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}
+  .manual-add span{font-size:18px;line-height:1}
   .waterfall{display:flex;flex-direction:column;gap:14px}
   .reminder-row{scroll-margin-block-end:8rem;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
   .card{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--card-radius);padding:clamp(.625rem,2.7vw,1rem);min-width:0}
@@ -76,6 +81,14 @@
   .mic,.send{display:grid;place-items:center;width:46px;height:44px;border:0;border-radius:14px;flex:none}
   .mic{background:#f9ecdb;color:var(--accent)}
   .mic[aria-pressed="true"]{background:#ab4938;color:#fff}
+  .mic .waveform{display:none;align-items:center;gap:3px;height:20px}
+  .mic[aria-pressed="true"] svg{display:none}
+  .mic[aria-pressed="true"] .waveform{display:flex}
+  .waveform span{width:3px;height:45%;border-radius:3px;background:currentColor;animation:recording-wave .8s ease-in-out infinite alternate}
+  .waveform span:nth-child(2n){height:70%;animation-delay:-.42s}
+  .waveform span:nth-child(3){height:100%;animation-delay:-.2s}
+  @keyframes recording-wave{from{transform:scaleY(.42)}to{transform:scaleY(1)}}
+  @media(prefers-reduced-motion:reduce){.waveform span{animation:none}}
   .send{background:#f8cf7e;color:#573519}
   .composer input{min-inline-size:0;flex:1;border:0;background:none;color:var(--ink);padding:9px 0;font-size:1rem}
   .composer input::placeholder{color:var(--muted)}
@@ -133,11 +146,12 @@
   <main>
     <div class="toolbar">
       <div class="filters" aria-label="筛选提醒">
-        <button class="filter" type="button" data-filter="pending" aria-pressed="true">待提醒</button>
-        <button class="filter" type="button" data-filter="history" aria-pressed="false">已经提醒</button>
-        <button class="filter" type="button" data-filter="todo" aria-pressed="false">待办事件</button>
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button class="filter" type="button" data-filter="pending" aria-pressed="false">待提醒</button>
+        <button class="filter todo-filter" type="button" data-filter="todo" aria-pressed="false" aria-label="待办事件">待办事件<span class="todo-count" id="todo-count" aria-hidden="true">0</span></button>
+        <button class="filter" type="button" data-filter="history" aria-pressed="false">已完成</button>
       </div>
-      <span class="count" id="count" aria-live="polite"></span>
+      <button class="manual-add" id="manual-add" type="button"><span aria-hidden="true">＋</span>手动添加</button>
     </div>
     <div class="waterfall" id="cards"></div>
   </main>
@@ -150,7 +164,7 @@
     <button type="button" class="filter" id="exact-settings" hidden>允许准点通知</button>
     <noscript><p class="feedback">当前预览无法运行交互脚本。请在支持 JavaScript 的浏览器中打开网页。</p></noscript>
     <form class="composer" id="composer">
-      <button type="button" class="mic" id="mic" aria-label="语音输入" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg></button>
+      <button type="button" class="mic" id="mic" aria-label="语音输入" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><span class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></button>
       <input id="phrase" type="text" maxlength="140" autocomplete="off" aria-label="想提醒什么" placeholder="说一句，比如「明天下午三点开会」">
       <button class="send" type="submit" aria-label="添加事件"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
     </form>
@@ -237,7 +251,8 @@
   const alarmChoice = document.querySelector("#alarm-choice");
   const alarmOptions = document.querySelector("#alarm-form").elements.ring;
   let editedAlarm = false;
-  let filter = "pending";
+  let filter = "all";
+  let manualDraft;
   let editingId;
   let convertingTodo = false;
   let customAlertDate = false;
@@ -442,7 +457,7 @@
   function visible(item, now) {
     if (filter === "todo") return item.todo && !item.done;
     if (filter === "history") return isPast(item, now);
-    return !item.done && !isPast(item, now);
+    return !isPast(item, now) && (filter === "all" || !item.todo);
   }
 
   function attachSwipe(area, card, remove) {
@@ -585,7 +600,9 @@
       Number(Boolean(a.paused)) - Number(Boolean(b.paused)) ||
       Number(Boolean(a.todo)) - Number(Boolean(b.todo)) ||
       (a.date || "").concat(a.time || "").localeCompare((b.date || "") + (b.time || "")));
-    document.querySelector("#count").textContent = items.length + " 项";
+    const todoCount = reminders.filter(item => item.todo && !item.done).length;
+    document.querySelector("#todo-count").textContent = todoCount;
+    document.querySelector('[data-filter="todo"]').setAttribute("aria-label", "待办事件，" + todoCount + " 项");
     if (!items.length) cards.append(element("p", "empty", "这里还没有事件"));
     for (const item of items) {
       const row = element("article", "reminder-row");
@@ -754,9 +771,19 @@
     if (reminders.includes(item)) openEditor(item);
   });
 
-  function openEditor(item, convert = false) {
+  document.querySelector("#manual-add").addEventListener("click", () => {
+    const todo = filter === "todo";
+    const nextHour = new Date((Math.floor(Date.now() / 3600000) + 1) * 3600000);
+    const date = dateFormat.format(nextHour);
+    const time = clockFormat.format(nextHour);
+    const schedule = todo ? {} : { date, time, alertDate:date, alertTime:time, repeat:"none" };
+    openEditor({ id:reminderId(), title:"", todo, paused:false, ...schedule }, false, true);
+  });
+
+  function openEditor(item, convert = false, create = false) {
     if (!item.id || item.done) return;
     editingId = item.id;
+    manualDraft = create ? item : undefined;
     convertingTodo = Boolean(item.todo && convert);
     customAlertDate = false;
     customAlertTime = false;
@@ -773,24 +800,25 @@
     }
     editedAlarm = !item.todo && Boolean(item.urgent);
     updateAlarmChoice();
-    document.querySelector("#editor-heading").textContent = convertingTodo ? "设为提醒" : editingTodo ? "编辑待办" : "编辑提醒";
+    document.querySelector("#editor-heading").textContent = create ? (editingTodo ? "手动添加待办" : "手动添加提醒")
+      : convertingTodo ? "设为提醒" : editingTodo ? "编辑待办" : "编辑提醒";
     for (const group of editor.querySelectorAll("[data-scheduled]")) {
       group.hidden = Boolean(editingTodo);
       const field = group.querySelector("input, select");
       if (field) field.disabled = Boolean(editingTodo);
     }
     updateRepeatFields();
-    pauseButton.hidden = Boolean(item.todo);
-    calendarExport.hidden = Boolean(item.todo) || Boolean(calendarBridge);
+    pauseButton.hidden = create || Boolean(item.todo);
+    calendarExport.hidden = create || Boolean(item.todo) || Boolean(calendarBridge);
     calendarExport.textContent = window.shijiCalendarEditor ? "添加到日历" : "导出到日历";
     pauseButton.textContent = item.paused ? "恢复提醒" : "暂停提醒";
     dialog.showModal();
   }
   fields.date.addEventListener("input", () => {
-    if (convertingTodo && !customAlertDate) fields.alertDate.value = fields.date.value;
+    if ((convertingTodo || (manualDraft && !manualDraft.todo)) && !customAlertDate) fields.alertDate.value = fields.date.value;
   });
   fields.time.addEventListener("input", () => {
-    if (convertingTodo && !customAlertTime) fields.alertTime.value = fields.time.value;
+    if ((convertingTodo || (manualDraft && !manualDraft.todo)) && !customAlertTime) fields.alertTime.value = fields.time.value;
   });
   fields.alertDate.addEventListener("input", () => { customAlertDate = true; });
   fields.alertTime.addEventListener("input", () => { customAlertTime = true; });
@@ -811,6 +839,9 @@
   setOptions(fields.repeat, "none");
   fields.repeat.addEventListener("change", updateRepeatFields);
   dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) manualDraft = undefined;
+  });
   pauseButton.addEventListener("click", () => {
     const item = reminders.find(reminder => reminder.id === editingId);
     item.paused = !item.paused;
@@ -828,7 +859,8 @@
       fields.title.reportValidity();
       return;
     }
-    const existing = reminders.find(reminder => reminder.id === editingId);
+    const creating = Boolean(manualDraft);
+    const existing = manualDraft || reminders.find(reminder => reminder.id === editingId);
     if (!existing || existing.done) return;
     if (item.repeat === "custom") {
       item.repeat = item.repeatUnit;
@@ -841,6 +873,10 @@
     delete item.repeatUnit;
     const todo = Boolean(existing.todo && !convertingTodo);
     Object.assign(existing, item, { todo, urgent:!todo && editedAlarm, example:false });
+    if (creating) {
+      reminders.push(existing);
+      manualDraft = undefined;
+    }
     feedback.textContent = convertingTodo ? "已设为提醒" : existing.todo ? "已保存待办" : "已保存提醒";
     dialog.close();
     saveAndShow(existing.id);
@@ -1028,7 +1064,8 @@
   function saveAndShow(id) {
     persist();
     const item = reminders.find(item => item.id === id);
-    changeFilter(isPast(item, Date.now()) ? "history" : filter === "todo" && item.todo ? "todo" : "pending");
+    const now = Date.now();
+    changeFilter(visible(item, now) ? filter : isPast(item, now) ? "history" : item.todo ? "todo" : "pending");
     Array.from(cards.children).find(row => row.dataset.reminderId === id)?.scrollIntoView({ block:"nearest" });
     syncNotifications(!item.todo);
     if (!item.todo) syncCalendar(true);
@@ -1051,7 +1088,8 @@
       phrase.focus();
       return;
     }
-    const item = { ...draft(text), id:reminderId(), paused:false };
+    const details = filter === "todo" ? { title:text, todo:true, urgent:false } : draft(text);
+    const item = { ...details, id:reminderId(), paused:false };
     stopSpeechInput();
     reminders.push(item);
     phrase.value = "";
