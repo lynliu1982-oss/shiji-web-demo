@@ -92,11 +92,14 @@
   .reminder-group-row .swipe-area{padding-block-start:8px}
   .reminder-group{position:relative;border:1px solid var(--selected-line);border-radius:var(--card-radius);background:var(--tint);min-inline-size:0}
   .reminder-group[data-collapsed="true"]::before{content:"";position:absolute;inset:-7px 10px auto;height:6px;border:1px solid var(--selected-line);border-bottom:0;border-radius:11px 11px 0 0;background:var(--selected);pointer-events:none}
+  .group-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-inline-end:6px}
+  .group-toolbar>.group-alarm{position:relative}
+  .group-toolbar>.group-alarm[aria-checked="mixed"]::after{content:"";position:absolute;right:7px;bottom:9px;width:7px;height:2px;background:currentColor;border-radius:2px}
   .group-header,.group-time,.group-action,.group-alarm,.group-time-delete{min-height:44px;border:0;background:none;color:inherit;text-align:start}
-  .group-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;padding:12px 14px}
+  .group-header{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-width:0;padding:12px 14px}
   .group-title{display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere}
   .group-summary{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-  .group-chevron{flex:none;color:var(--accent);font-size:18px}
+  .group-chevron{flex:none;inline-size:18px;text-align:center;color:var(--accent);font-size:18px}
   .group-header:focus{outline:none}
   .group-header:focus-visible .group-chevron{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
   .group-times{background:var(--surface);border-radius:0 0 var(--card-radius) var(--card-radius);padding:0 14px}
@@ -441,7 +444,7 @@
     "Follow System": "跟随系统",
     "Weather": "天气",
     "Calendar cleanup is pending.": "日历事件尚未删除，App 会重试。",
-    "Some deleted alarms could not be removed.": "部分已删除提醒的闹钟尚未取消，稍后会重试。",
+    "Some system alarms could not be canceled.": "部分系统闹钟尚未取消，请检查权限后重新打开应用。",
     "Show weather next to date": "在日期旁显示天气",
     "Weather is unavailable in this build.": "当前测试版暂未开通实时天气。",
     "Enable Location": "开启定位",
@@ -1607,13 +1610,17 @@
   const alarmPermission = document.querySelector("#alarm-permission");
   const alarmPermissionMessage = document.querySelector("#alarm-permission-message");
   const alarmSettings = document.querySelector("#alarm-settings");
-  let checkingAlarmPermission = false;
+  let alarmPermissionRequest;
   let editedAlarm = false;
 
   async function allowAlarmAction() {
     if (!alarmAccess) return true;
-    if (checkingAlarmPermission || alarmPermission.open) return false;
-    checkingAlarmPermission = true;
+    if (alarmPermission.open) return false;
+    alarmPermissionRequest ||= requestAlarmPermission().finally(() => { alarmPermissionRequest = undefined; });
+    return alarmPermissionRequest;
+  }
+
+  async function requestAlarmPermission() {
     try {
       const { state } = await alarmAccess.requestAccess();
       if (state === "authorized") return true;
@@ -1624,8 +1631,6 @@
     } catch {
       alarmSettings.hidden = false;
       alarmPermissionMessage.textContent = "Could not verify alarm access. Check Settings.";
-    } finally {
-      checkingAlarmPermission = false;
     }
     if (!alarmPermission.open) alarmPermission.showModal();
     return false;
@@ -1789,7 +1794,7 @@
         permission: tr("Allow alarm access in Settings."),
         exact: "Allow exact notifications to use alarms.",
         partial: tr("Some alarms could not be scheduled."),
-        cleanup: tr("Some deleted alarms could not be removed.")
+        cleanup: tr("Some system alarms could not be canceled.")
       })[result.alarm];
       const notificationMessage = ({
         permission: tr("Allow notifications for AlterMe in Settings."),
@@ -2035,6 +2040,74 @@
 
   const alarmClockIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6m17-3 3 3M6 19l-2 2m14-2 2 2"/></svg>';
 
+  const alarmToggles = new Set();
+
+  async function toggleReminderAlarm(item, focusClass) {
+    if (alarmToggles.has(item.id) || !reminders.includes(item) || isPast(item, Date.now())) return;
+    const enable = !item.urgent;
+    if (enable) {
+      alarmToggles.add(item.id);
+      try {
+        if (!await allowAlarmAction()) return;
+      } finally {
+        alarmToggles.delete(item.id);
+      }
+      if (!reminders.includes(item) || isPast(item, Date.now())) return;
+    }
+    applyAlarmSetting([item], enable, focusClass);
+  }
+
+  function applyAlarmSetting(items, enable, focusClass) {
+    for (const item of items) {
+      item.urgent = enable;
+      if (enable) item.example = false;
+    }
+    persist();
+    if (focusClass) render(items[0].id, focusClass);
+    else render();
+    void syncNotifications(enable);
+    void syncCalendar();
+  }
+
+  const groupAlarmLabels = {
+    "zh-CN":["开启所有闹铃","关闭所有闹铃"],
+    "es-ES":["Activar todas las alarmas","Desactivar todas las alarmas"],
+    "fr-FR":["Activer toutes les alarmes","Désactiver toutes les alarmes"],
+    "de-DE":["Alle Wecker einschalten","Alle Wecker ausschalten"],
+    "ja-JP":["すべてのアラームをオン","すべてのアラームをオフ"],
+    "pt-BR":["Ativar todos os alarmes","Desativar todos os alarmes"]
+  };
+
+  function groupAlarmButton(item) {
+    const button = element("button", "group-alarm group-alarm-all");
+    button.type = "button";
+    button.setAttribute("role", "checkbox");
+    const eligible = () => membersOf(item).filter(member => !isPast(member, Date.now()));
+    const members = eligible();
+    const enabled = members.filter(member => member.urgent).length;
+    const all = members.length > 0 && enabled === members.length;
+    button.setAttribute("aria-checked", all ? "true" : enabled ? "mixed" : "false");
+    const labels = groupAlarmLabels[locale] || ["Turn on all alarms", "Turn off all alarms"];
+    button.title = labels[all ? 1 : 0];
+    button.setAttribute("aria-label", button.title);
+    button.disabled = !members.length;
+    button.innerHTML = alarmClockIcon;
+    button.addEventListener("click", async () => {
+      if (button.disabled || alarmToggles.has(item.groupId)) return;
+      const groupId = item.groupId;
+      const enable = !all;
+      alarmToggles.add(groupId);
+      try {
+        if (enable && !await allowAlarmAction()) return;
+        const remaining = eligible().filter(member => reminders.includes(member));
+        if (remaining.length) applyAlarmSetting(remaining, enable, ".group-alarm-all");
+      } finally {
+        alarmToggles.delete(groupId);
+      }
+    });
+    return button;
+  }
+
   function renderReminderGroup(item, entries) {
     const expanded = expandedGroups.has(item.groupId);
     const row = element("article", "reminder-row reminder-group-row");
@@ -2051,7 +2124,7 @@
       [repeat, !expanded && entries.map(member => member.alertTime).join(" / ")].filter(Boolean).join(" · ")));
     const chevron = element("span", "group-chevron", expanded ? "⌃" : "⌄");
     chevron.setAttribute("aria-hidden", "true");
-    header.append(text, chevron);
+    header.append(chevron, text);
     header.addEventListener("click", event => {
       if (expanded) expandedGroups.delete(item.groupId);
       else expandedGroups.add(item.groupId);
@@ -2070,7 +2143,9 @@
       deleteGroupDialog.returnValue = "";
       deleteGroupDialog.showModal();
     });
-    group.append(header);
+    const toolbar = element("div", "group-toolbar");
+    toolbar.append(header, groupAlarmButton(item));
+    group.append(toolbar);
     area.append(removeGroup, group);
     attachSwipe(area, group, removeGroup, ".group-header");
     row.append(completionButton(item.title, done, () => setGroupDone(item, !done)), area);
@@ -2093,22 +2168,7 @@
       alarm.title = tr(member.urgent ? "Remove Alarm" : "Set Alarm");
       alarm.disabled = time.disabled;
       alarm.innerHTML = alarmClockIcon;
-      alarm.addEventListener("click", async () => {
-        if (alarm.disabled) return;
-        alarm.disabled = true;
-        try {
-          if ((!member.urgent && !await allowAlarmAction()) || !reminders.includes(member) || isPast(member, Date.now())) return;
-          member.urgent = !member.urgent;
-          member.example = false;
-          persist();
-          alarm.setAttribute("aria-checked", member.urgent);
-          alarm.title = tr(member.urgent ? "Remove Alarm" : "Set Alarm");
-          await syncNotifications(member.urgent);
-          void syncCalendar();
-        } finally {
-          alarm.disabled = false;
-        }
-      });
+      alarm.addEventListener("click", () => void toggleReminderAlarm(member));
       const remove = element("button", "group-time-delete", "−");
       remove.type = "button";
       remove.title = tr("Delete") + " · " + member.alertTime;
@@ -2353,15 +2413,7 @@
         toggle.setAttribute("aria-label", item.title + " · Alarm");
         toggle.title = item.urgent ? tr("Remove Alarm") : tr("Set Alarm");
         toggle.setAttribute("aria-checked", item.urgent);
-        toggle.addEventListener("click", async () => {
-          if (!await allowAlarmAction() || !reminders.includes(item) || item.done) return;
-          item.urgent = !item.urgent;
-          if (item.urgent) item.example = false;
-          persist();
-          render(item.id, ".alarm-toggle");
-          syncNotifications(true);
-          syncCalendar();
-        });
+        toggle.addEventListener("click", () => void toggleReminderAlarm(item, ".alarm-toggle"));
         const scheduleSettings = element("div", "schedule-settings");
         for (const [control, path] of [
           [repeat, "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"],
