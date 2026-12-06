@@ -1770,7 +1770,7 @@
   });
 
   const notificationStatus = document.querySelector("#notification-status");
-  if (!notificationBridge) {
+  if (!window.shijiNotifications) {
     notificationStatus.textContent = locale === "zh-CN"
       ? "网页仅预览闹钟开关，系统闹钟请在 iPhone App 内验证。"
       : "Web preview shows alarm selections. Check system alarms in the iPhone app.";
