@@ -433,8 +433,9 @@
   const languageKey = "alterme-language-v1";
   const onboardingKey = "alterme-onboarding-v1";
   const supportedLocales = ["en-US","zh-CN","es-ES","fr-FR","de-DE","ja-JP","pt-BR"];
-  const savedLanguage = localStorage.getItem(languageKey);
-  const languagePreference = supportedLocales.includes(savedLanguage) ? savedLanguage : "system";
+  const pageLanguage = new URLSearchParams(location.search).get("lang");
+  const savedLanguage = pageLanguage || localStorage.getItem(languageKey);
+  const languagePreference = supportedLocales.includes(savedLanguage) ? savedLanguage : "zh-CN";
   const browserLanguages = [...(navigator.languages || []), navigator.language].filter(Boolean);
   const systemLocale = browserLanguages.map(language => supportedLocales.find(candidate =>
     candidate.split("-")[0] === language.toLowerCase().split("-")[0]
@@ -1340,7 +1341,9 @@
       if (button.dataset.appLanguage === languagePreference) return;
       localStorage.setItem(languageKey, button.dataset.appLanguage);
       sessionStorage.setItem("alterme-reopen-language", "yes");
-      location.reload();
+      const url = new URL(location.href);
+      url.searchParams.delete("lang");
+      location.replace(url);
     });
   }
   if (sessionStorage.getItem("alterme-reopen-language") === "yes") {
@@ -1767,6 +1770,11 @@
   });
 
   const notificationStatus = document.querySelector("#notification-status");
+  if (!notificationBridge) {
+    notificationStatus.textContent = locale === "zh-CN"
+      ? "网页仅预览闹钟开关，系统闹钟请在 iPhone App 内验证。"
+      : "Web preview shows alarm selections. Check system alarms in the iPhone app.";
+  }
   const exactSettings = document.querySelector("#exact-settings");
   const notificationBridge = window.shijiNotifications;
   let syncVersion = 0;
@@ -2756,7 +2764,7 @@
     if (editingGroup) {
       const members = membersOf(existing);
       for (const member of members) Object.assign(member, item, {example:false});
-      appendReminderTimes(existing, times, false, members);
+      appendReminderTimes(existing, times, Boolean(existing.urgent), members);
       dialog.close();
       saveAndShow(existing.id, members);
       return;
